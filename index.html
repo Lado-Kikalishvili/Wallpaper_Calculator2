@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kikala Factory - შპალერის კალკულატორი (Pro)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --grey-100: #f0f0f0;
+  --grey-200: #d0d0d0;
+  --grey-300: #a0a0a0; 
+  --grey-400: #333333; 
+  --grey-600: #111111; 
+  --grey-800: #000000;
+  --accent: #000000;
+  --warn: #b30000;
+  --info: #103c9e;
+  --success: #116630;
+  --orange: #a04000;
+  --purple: #551a99;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: transparent;
+  color: var(--black);
+  padding: 24px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── LAYOUT (3-COLUMN UPGRADE) ── */
+.wrapper {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  transition: max-width 0.3s ease;
+}
+@media (min-width: 780px) {
+  .wrapper { grid-template-columns: 1fr 1fr; align-items: start; gap: 20px; }
+}
+@media (min-width: 1100px) {
+  .wrapper.has-items { 
+    grid-template-columns: 1fr 1.2fr 1fr; 
+    max-width: 1350px; 
+  }
+}
+
+/* ── PANELS ── */
+.panel {
+  background: var(--white);
+  border: 1px solid var(--grey-300);
+  padding: 32px;
+  min-width: 0;
+}
+
+.panel-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--black);
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--grey-200);
+}
+
+.sticky-summary {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 24px;
+  align-self: start;
+}
+
+/* ── NOTICE BOX ── */
+.notice-box {
+  background: var(--grey-100);
+  border-left: 3px solid var(--black);
+  padding: 14px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--black);
+  margin-bottom: 24px;
+  line-height: 1.7;
+}
+.notice-box b { color: var(--black); font-weight: 700; }
+.notice-line { display: flex; align-items: flex-start; gap: 6px; margin-top: 6px; font-size: 12px; font-weight: 600;}
+.notice-line::before { content: '—'; flex-shrink: 0; }
+.c-warn   { color: var(--warn); }
+.c-info   { color: var(--info); }
+.c-ok     { color: var(--success); }
+.c-orange { color: var(--orange); }
+.c-purple { color: var(--purple); }
+
+/* ── PRICE MODE HIGHLIGHT ── */
+.price-mode-box {
+  background: #fffbe6;
+  border: 2px solid #fab005;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+.price-mode-box label {
+  color: #a94442;
+}
+
+/* ── FORM ── */
+.field { margin-bottom: 16px; }
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--black);
+  margin-bottom: 6px;
+}
+.field select, .field input, .field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--grey-300);
+  background: var(--white);
+  color: var(--black);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color .15s;
+  border-radius: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--grey-400); font-weight: 400; }
+.field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23000'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; padding-right: 34px; cursor: pointer; font-weight: 600;
+}
+.field select:focus, .field input:focus, .field textarea:focus { border-color: var(--black); }
+.field textarea { resize: vertical; min-height: 70px; }
+
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: flex-end; }
+
+/* ── AREA PREVIEW ── */
+.area-preview {
+  display: none; background: var(--grey-100); border: 1px solid var(--grey-300); border-left: 3px solid var(--black);
+  padding: 14px 16px; margin-bottom: 18px; font-size: 14px; font-weight: 500; color: var(--black);
+}
+.area-preview strong { font-size: 22px; font-weight: 700; color: var(--black); display: block; margin-bottom: 4px; }
+.area-note { font-size: 12px; font-weight: 600; color: var(--grey-400); margin-top: 4px; }
+.design-note { font-size: 13px; font-weight: 600; color: var(--purple); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--grey-300); }
+
+/* ── BUTTONS ── */
+.btn-primary {
+  width: 100%; padding: 14px 20px; background: var(--black); color: var(--white); border: 2px solid var(--black);
+  font-family: inherit; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  cursor: pointer; transition: background .15s, color .15s; margin-top: 8px;
+}
+.btn-primary:hover { background: var(--grey-400); border-color: var(--grey-400);}
+
+.btn-ghost {
+  padding: 10px 14px; background: var(--white); color: var(--black); border: 2px solid var(--grey-300);
+  font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  cursor: pointer; transition: border-color .15s, background .15s; display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1;
+}
+.btn-ghost:hover { border-color: var(--black); background: var(--grey-100); }
+.btn-ghost .ico { font-size: 18px; }
+
+.btn-checkout {
+  width: 100%; padding: 16px 20px; background: var(--black); color: var(--white); border: none;
+  font-family: inherit; font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  cursor: pointer; transition: background .15s; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-checkout:hover { background: var(--grey-400); }
+
+/* ── CART ITEMS ── */
+.empty-cart { text-align: center; color: var(--black); font-weight: 600; font-size: 14px; padding: 32px 20px; border: 2px dashed var(--grey-300); }
+
+.cart-item {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border: 2px solid var(--grey-300);
+  padding: 16px; margin-bottom: 8px; position: relative; transition: border-color .15s; background: var(--white);
+}
+.cart-item:hover { border-color: var(--black); }
+
+.ci-info { flex: 1; font-size: 13px; font-weight: 500; color: var(--black); line-height: 1.7; }
+.ci-name { font-size: 14px; font-weight: 700; color: var(--black); display: block; margin-bottom: 4px; }
+.ci-badge { display: inline-block; background: var(--grey-200); color: var(--black); font-size: 11px; padding: 3px 8px; border: 1px solid var(--grey-300); margin-bottom: 4px; font-weight: 700; }
+.ci-comment { font-style: italic; font-weight: 600; color: var(--grey-400); font-size: 12px; margin-top: 6px; padding-top: 6px; border-top: 2px dashed var(--grey-200); }
+
+.ci-price { text-align: right; min-width: 130px; flex-shrink: 0; }
+.ci-price-main { font-size: 16px; font-weight: 700; color: var(--black); white-space: nowrap; }
+.ci-price-sub { font-size: 12px; font-weight: 600; color: var(--grey-400); margin-top: 3px; }
+
+.btn-remove { background: none; border: none; color: var(--black); cursor: pointer; font-size: 18px; font-weight: 700; line-height: 1; padding: 2px; transition: color .15s; flex-shrink: 0; align-self: flex-start; }
+.btn-remove:hover { color: var(--warn); }
+
+/* ── SECTIONS ── */
+.section-divider { margin: 24px 0; border: none; border-top: 2px solid var(--grey-200); }
+.section-label { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--black); margin-bottom: 14px; }
+
+/* ── PROMO ── */
+.promo-row { display: flex; gap: 8px; margin-bottom: 6px; width: 100%; }
+.promo-row input { 
+  flex: 1; 
+  min-width: 0; 
+  padding: 10px 10px; 
+  border: 2px solid var(--grey-300); 
+  background: var(--white); 
+  color: var(--black); 
+  font-family: inherit; 
+  font-size: 13px; 
+  font-weight: 600; 
+  text-transform: uppercase; 
+  outline: none; 
+  transition: border-color .15s; 
+}
+.promo-row input:focus { border-color: var(--black); }
+.promo-row button { 
+  flex-shrink: 0; 
+  padding: 10px 14px; 
+  background: var(--black); 
+  color: var(--white); 
+  border: none; 
+  font-family: inherit; 
+  font-size: 12px; 
+  font-weight: 700; 
+  letter-spacing: 0.05em; 
+  text-transform: uppercase; 
+  cursor: pointer; 
+  white-space: nowrap; 
+  transition: background .15s; 
+}
+.promo-row button:hover { background: var(--grey-400); }
+.promo-msg { font-size: 13px; font-weight: 700; min-height: 16px; margin-bottom: 14px; }
+
+/* ── TOTALS ── */
+.totals { margin-top: 4px; }
+.total-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; color: var(--black); padding: 6px 0; border-bottom: 1px solid var(--grey-200); }
+.total-row span:last-child { font-weight: 700; color: var(--black); }
+.total-row.discount span { color: var(--success); }
+.total-row.discount span:last-child { color: var(--success); }
+.total-row.rush span { color: var(--orange); }
+.total-row.rush span:last-child { color: var(--orange); }
+
+.total-final { display: flex; justify-content: space-between; align-items: center; margin: 20px 0; padding-top: 16px; border-top: 3px solid var(--black); gap: 10px; }
+.total-final-label { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.total-final-amount { font-size: 20px; font-weight: 700; color: var(--black); white-space: nowrap; text-align: right;}
+
+.export-row { display: flex; gap: 8px; margin-bottom: 16px; }
+
+/* ── DISCLAIMER ── */
+.disclaimer { margin-top: 24px; font-size: 12.5px; font-weight: 500; color: var(--black); line-height: 1.7; border-top: 2px solid var(--grey-200); padding-top: 16px; }
+.disclaimer ul { padding-left: 18px; }
+.disclaimer li { margin-bottom: 6px; }
+
+/* ── MOBILE ── */
+@media (max-width: 1099px) {
+  .sticky-summary { position: static; }
+}
+@media (max-width: 600px) {
+  body { padding: 12px 10px; }
+  .panel { padding: 20px 16px; }
+  .cart-item { flex-wrap: wrap; }
+  .ci-price { text-align: left; min-width: unset; width: 100%; margin-top: 6px;}
+  .btn-remove { position: absolute; top: 16px; right: 16px; }
+}
+
+@media print {
+  .calculator-panel, .export-row, .btn-checkout, .notice-box, .promo-row, .promo-msg, .disclaimer, .btn-remove { display: none !important; }
+  body { padding: 0; background: white; }
+  .panel { border: none; box-shadow: none; padding: 0; }
+  .wrapper { display: block; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrapper" id="appWrapper">
+  <div class="panel calculator-panel">
+    <div class="panel-title">შპალერის კალკულატორი</div>
+
+    <div class="price-mode-box">
+      <div class="field" style="margin-bottom:0;">
+        <label>ფასის ჩვენების რეჟიმი</label>
+        <select id="priceMode" onchange="renderCart()">
+          <option value="range">სრული შუალედი (Min - Max)</option>
+          <option value="min">მხოლოდ მინიმალური ფასი</option>
+          <option value="max">მხოლოდ მაქსიმალური ფასი</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>მასალის კატეგორია</label>
+      <select id="tier" onchange="calcPreview()">
+        <option value="70">Tier 1 — ბიუჯეტური (ფლიზელინი/Non-woven)</option>
+        <option value="100">Tier 2 — პრემიუმ მასალა</option>
+        <option value="160">Tier 3 — ექსკლუზივი</option>
+        <option value="275">Tier 4 — ჟიკლე ექსკლუზივი</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>დიზაინი და ფაილის სტატუსი</label>
+      <select id="designOption" onchange="calcPreview()">
+        <option value="0|მაქვს საბეჭდად გამზადებული ფაილი">1. მაქვს საბეჭდად გამზადებული ფაილი (+0 ₾/კვ.მ)</option>
+        <option value="5|მაქვს ფაილი, ჭირდება მოდიფიკაცია">2. მაქვს ფაილი, ჭირდება მოდიფიკაცია (+5 ₾/კვ.მ)</option>
+        <option value="0|ავარჩევ Kikala Factory-ს კატალოგიდან">3. ავარჩევ Kikala Factory-ს კატალოგიდან (+0 ₾/კვ.მ)</option>
+        <option value="40|ახალი პატერნის დიზაინის შექმნა">4. ახალი პატერნის დიზაინის შექმნა (+40 ₾/კვ.მ)</option>
+        <option value="80|ექსკლუზიური მიურალის / პანორამის შექმნა">5. ექსკლუზიური მიურალის / პანორამის შექმნა (+80 ₾/კვ.მ)</option>
+      </select>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>კედლის სიგანე (სმ)</label>
+        <input type="number" id="w" placeholder="მაგ. 350" inputmode="decimal" oninput="calcPreview()">
+      </div>
+      <div class="field">
+        <label>კედლის სიმაღლე (სმ)</label>
+        <input type="number" id="h" placeholder="მაგ. 270" inputmode="decimal" oninput="calcPreview()">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>რაოდენობა (ერთნაირი კედლები)</label>
+      <input type="number" id="qty" value="1" min="1" oninput="calcPreview()">
+    </div>
+
+    <div class="field">
+      <label>შენიშვნა ამ კედლისთვის (არასავალდებულო)</label>
+      <textarea id="itemComment" placeholder="მაგ. საჭიროა ფერების კორექცია, შტეფსელი 1 მეტრში მარცხნიდან..."></textarea>
+    </div>
+
+    <div class="area-preview" id="areaDisplay">
+      <strong id="previewArea">0.00 კვ.მ</strong>
+      საბეჭდი ფართობი (ნაპირების ჩათვლით)
+      <div class="area-note">✓ +10 სმ დამატებულია ავტომატურად ყველა მხარეს.</div>
+      <div id="previewDesignFee" class="design-note" style="display:none;"></div>
+    </div>
+
+    <button class="btn-primary" onclick="addToCart()">+ არჩევა</button>
+
+    <div class="disclaimer">
+      <ul>
+        <li>ფასები მოცემულია შუალედით — ზუსტი ღირებულება დადგინდება სტუდიაში ტექსტურის შერჩევისას.</li>
+        <li>დიზაინის მომსახურების საფასური (არსებობის შემთხვევაში) ემატება საბეჭდი მასალის ფასს.</li>
+        <li>250 კვ.მ-ზე ზევით (მხოლოდ Tier 1) ფასი შეიძლება შემცირდეს 50 ₾/კვ.მ-მდე.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel cart-panel">
+    <div class="panel-title">თქვენი არჩევანი</div>
+
+    <div class="notice-box">
+      სხვადასხვა კედელზე სხვადასხვა დიზაინისთვის, აირჩიეთ ისინი სათითაოდ.
+      <div class="notice-line c-ok">ფასდაკლება მოცულობაზე (5–20%) ავტომატურად ითვლება 10 კვ.მ-დან.</div>
+      <div class="notice-line c-warn">18% დღგ ემატება საბოლოო ჯამს.</div>
+      <div class="notice-line c-orange">სასწრაფო შეკვეთებზე (1–7 დღე) მოქმედებს 10–70% დანამატი.</div>
+    </div>
+
+    <div id="cartItems">
+      <div class="empty-cart">არაფერია არჩეული.<br>შეიყვანეთ კედლის ზომები და დააჭირეთ არჩევას.</div>
+    </div>
+
+    <div id="clientDetailsSection" style="display:none;">
+      <hr class="section-divider">
+      <div class="section-label">დამზადების ვადა</div>
+      <div class="field">
+        <input type="date" id="deadlineDate" onchange="renderCart()">
+      </div>
+
+      <hr class="section-divider">
+      <div class="section-label">საკონტაქტო ინფორმაცია</div>
+      <div class="field" style="margin-bottom:8px;">
+        <input type="text" id="clientName" placeholder="სახელი და გვარი *">
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <input type="tel" id="clientPhone" placeholder="მობილურის ნომერი *">
+      </div>
+      <div class="field">
+        <input type="email" id="clientEmail" placeholder="ელ-ფოსტა (არასავალდებულო)">
+      </div>
+    </div>
+  </div>
+
+  <div class="panel summary-panel sticky-summary" id="summaryPanel" style="display:none;">
+    <div class="panel-title">ჯამი</div>
+    
+    <div class="section-label">პრომო კოდი</div>
+    <div class="promo-row">
+      <input type="text" id="promoInput" placeholder="შეიყვანეთ კოდი...">
+      <button onclick="applyPromo()">გამოყენება</button>
+    </div>
+    <div id="promoMsg" class="promo-msg"></div>
+
+    <div class="totals">
+      <div class="total-row" id="areaRow" style="display:none;">
+        <span>საერთო ფართობი</span>
+        <span id="totalAreaLabel">0.00 კვ.მ</span>
+      </div>
+      <div class="total-row">
+        <span>ბეჭდვის ღირებულება</span>
+        <span id="printTotalLabel">0 ₾</span>
+      </div>
+      <div class="total-row" id="designTotalRow" style="display:none;">
+        <span>დიზაინის მომსახურება</span>
+        <span id="designTotalLabel" style="color:var(--purple)">+ 0.00 ₾</span>
+      </div>
+      <div class="total-row discount" id="volDiscountRow" style="display:none;">
+        <span id="volDiscountLabel">ფასდაკლება მოცულობაზე</span>
+        <span id="volDiscountTotal">− 0 ₾</span>
+      </div>
+      <div class="total-row discount" id="promoDiscountRow" style="display:none;">
+        <span id="promoDiscountLabel">პრომო კოდი</span>
+        <span id="promoDiscountTotal">− 0 ₾</span>
+      </div>
+      <div class="total-row rush" id="rushRow" style="display:none;">
+        <span id="rushLabel">სასწრაფო მომსახურება</span>
+        <span id="rushTotal">+ 0 ₾</span>
+      </div>
+      <div class="total-row">
+        <span>დღგ (18%)</span>
+        <span id="vatTotal">0 ₾</span>
+      </div>
+    </div>
+
+    <div class="total-final">
+      <span class="total-final-label">სავარაუდო ღირებულება</span>
+      <span class="total-final-amount" id="totalPrice">0 ₾</span>
+    </div>
+
+    <div class="export-row">
+      <button class="btn-ghost" onclick="window.print()"><span class="ico">🖨️</span>PDF / ბეჭდვა</button>
+      <button class="btn-ghost" onclick="emailCart()"><span class="ico">✉️</span>ელ-ფოსტა</button>
+      <button class="btn-ghost" onclick="copyCart()" id="shareBtn"><span class="ico">📋</span>კოპირება</button>
+    </div>
+
+    <button class="btn-checkout" onclick="checkout()">
+      მოგვწერეთ WhatsApp-ში &nbsp;→
+    </button>
+  </div>
+
+</div>
+
+<script>
+const promoCodes = { "KIKALA10": 10, "KIKALA20": 20 };
+let cart = [];
+let currentPromoDiscount = 0;
+
+window.onload = () => {
+  const dateInput = document.getElementById('deadlineDate');
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+  dateInput.min = `${yyyy}-${mm}-${dd}`;
+  calcPreview();
+};
+
+function calculateItemPrice(tierValue, area) {
+  let coeff = 1;
+  if (area <= 1) coeff = 1.6;
+  else if (area < 10) coeff = 1.6 - ((area - 1) * (0.6 / 9));
+  const base = area * tierValue * coeff;
+  return { minPrint: base * 0.9, maxPrint: base * 1.1 };
+}
+
+function calcPreview() {
+  const w = parseFloat(document.getElementById('w').value);
+  const h = parseFloat(document.getElementById('h').value);
+  const qty = parseInt(document.getElementById('qty').value) || 1;
+  const display = document.getElementById('areaDisplay');
+  const designFeeEl = document.getElementById('previewDesignFee');
+
+  if (!w || !h || w <= 0 || h <= 0) { display.style.display = 'none'; return; }
+
+  const wc = (w + 20) / 100;
+  const hc = (h + 20) / 100;
+  const area = wc * hc * qty;
+
+  display.style.display = 'block';
+  document.getElementById('previewArea').textContent = area.toFixed(2) + ' კვ.მ';
+
+  const dSel = document.getElementById('designOption');
+  const dPrice = parseFloat(dSel.value.split('|')[0]);
+  if (dPrice > 0) {
+    designFeeEl.textContent = `+ დიზაინის მომსახურება ამ ფართობისთვის: ${(area * dPrice).toFixed(2)} ₾`;
+    designFeeEl.style.display = 'block';
+  } else {
+    designFeeEl.style.display = 'none';
+  }
+}
+
+function addToCart() {
+  const w = parseFloat(document.getElementById('w').value);
+  const h = parseFloat(document.getElementById('h').value);
+  const tierSel = document.getElementById('tier');
+  const tierName = tierSel.options[tierSel.selectedIndex].text;
+  const tierVal = parseFloat(tierSel.value);
+  const dSel = document.getElementById('designOption');
+  const dParts = dSel.value.split('|');
+  const dPrice = parseFloat(dParts[0]);
+  const dName = dParts[1];
+  const qty = parseInt(document.getElementById('qty').value) || 1;
+  const comment = document.getElementById('itemComment').value.trim();
+
+  if (!w || !h || w <= 0 || h <= 0 || qty < 1) {
+    alert('გთხოვთ სწორად შეიყვანოთ კედლის სიგანე და სიმაღლე.');
+    return;
+  }
+
+  const wc = (w + 20) / 100;
+  const hc = (h + 20) / 100;
+  const area = wc * hc;
+  const { minPrint, maxPrint } = calculateItemPrice(tierVal, area);
+  const totalArea = area * qty;
+  const tMin = minPrint * qty;
+  const tMax = maxPrint * qty;
+  const dFee = totalArea * dPrice;
+
+  cart.push({
+    name: tierName, designName: dName, w_in: w, h_in: h,
+    area, qty, comment,
+    minPrintTotal: tMin, maxPrintTotal: tMax,
+    designFeeTotal: dFee,
+    minFinal: tMin + dFee, maxFinal: tMax + dFee
+  });
+
+  document.getElementById('w').value = '';
+  document.getElementById('h').value = '';
+  document.getElementById('qty').value = 1;
+  document.getElementById('itemComment').value = '';
+  document.getElementById('areaDisplay').style.display = 'none';
+  renderCart();
+}
+
+function removeFromCart(i) { cart.splice(i, 1); renderCart(); }
+
+function applyPromo() {
+  const code = document.getElementById('promoInput').value.trim().toUpperCase();
+  const msg = document.getElementById('promoMsg');
+  if (promoCodes[code]) {
+    currentPromoDiscount = promoCodes[code];
+    msg.textContent = `${currentPromoDiscount}% პრომო გააქტიურებულია ✓`;
+    msg.style.color = 'var(--success)';
+  } else if (code === '') {
+    currentPromoDiscount = 0; msg.textContent = '';
+  } else {
+    currentPromoDiscount = 0;
+    msg.textContent = 'არასწორი კოდი ✕';
+    msg.style.color = 'var(--warn)';
+  }
+  renderCart();
+}
+
+function getRushFeePercent() {
+  const val = document.getElementById('deadlineDate').value;
+  if (!val) return 0;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dl = new Date(val); dl.setHours(0,0,0,0);
+  const d = Math.round((dl - today) / 86400000);
+  if (d <= 1) return 0.70;
+  if (d === 2) return 0.60;
+  if (d === 3) return 0.50;
+  if (d === 4) return 0.40;
+  if (d === 5) return 0.30;
+  if (d === 6) return 0.20;
+  if (d === 7) return 0.10;
+  return 0;
+}
+
+// FORMAT PRICE FUNCTION - UPDATED TO SUPPORT MODES
+function fmt(min, max) {
+  const mode = document.getElementById('priceMode').value;
+  
+  if (Math.abs(min - max) < 0.01) return min.toFixed(2) + ' ₾';
+  
+  if (mode === 'min') return min.toFixed(2) + ' ₾';
+  if (mode === 'max') return max.toFixed(2) + ' ₾';
+  
+  return min.toFixed(2) + ' – ' + max.toFixed(2) + ' ₾';
+}
+
+function renderCart() {
+  const container = document.getElementById('cartItems');
+  const wrapper = document.getElementById('appWrapper');
+  let pMin = 0, pMax = 0, dSum = 0, tArea = 0;
+
+  if (cart.length === 0) {
+    wrapper.classList.remove('has-items');
+    container.innerHTML = '<div class="empty-cart">არაფერია არჩეული.<br>შეიყვანეთ კედლის ზომები და დააჭირეთ არჩევას.</div>';
+    document.getElementById('clientDetailsSection').style.display = 'none';
+    document.getElementById('summaryPanel').style.display = 'none';
+    return;
+  }
+
+  wrapper.classList.add('has-items');
+  document.getElementById('clientDetailsSection').style.display = 'block';
+  document.getElementById('summaryPanel').style.display = 'block';
+
+  container.innerHTML = '';
+  cart.forEach((item, i) => {
+    pMin += item.minPrintTotal;
+    pMax += item.maxPrintTotal;
+    dSum += item.designFeeTotal;
+    tArea += item.area * item.qty;
+
+    const commentHtml = item.comment
+      ? `<div class="ci-comment">💬 "${item.comment}"</div>` : '';
+
+    container.innerHTML += `
+      <div class="cart-item">
+        <div class="ci-info">
+          <span class="ci-name">${item.name}</span>
+          <span class="ci-badge">${item.designName}</span><br>
+          ${item.w_in} × ${item.h_in} სმ &nbsp;·&nbsp; ${(item.area * item.qty).toFixed(2)} კვ.მ &nbsp;·&nbsp; ${item.qty} ცალი
+          ${commentHtml}
+        </div>
+        <div class="ci-price">
+          <div class="ci-price-main">${fmt(item.minFinal, item.maxFinal)}</div>
+          <div class="ci-price-sub">
+            ბეჭდვა: ${fmt(item.minPrintTotal, item.maxPrintTotal)}
+            ${item.designFeeTotal > 0 ? '<br>დიზაინი: +' + item.designFeeTotal.toFixed(2) + ' ₾' : ''}
+          </div>
+        </div>
+        <button class="btn-remove" onclick="removeFromCart(${i})">✕</button>
+      </div>`;
+  });
+
+  let subMin = pMin + dSum, subMax = pMax + dSum;
+
+  let vdPct = 0;
+  if (tArea > 10) vdPct = tArea >= 100 ? 20 : 5 + ((tArea - 10) / 90) * 15;
+
+  const vdMin = subMin * vdPct / 100, vdMax = subMax * vdPct / 100;
+  const avMin = subMin - vdMin, avMax = subMax - vdMax;
+  const pdMin = avMin * currentPromoDiscount / 100, pdMax = avMax * currentPromoDiscount / 100;
+  const apMin = avMin - pdMin, apMax = avMax - pdMax;
+  const rushPct = getRushFeePercent();
+  const rMin = apMin * rushPct, rMax = apMax * rushPct;
+  const atMin = apMin + rMin, atMax = apMax + rMax;
+  const vatMin = atMin * 0.18, vatMax = atMax * 0.18;
+  const fMin = atMin + vatMin, fMax = atMax + vatMax;
+
+  document.getElementById('areaRow').style.display = 'flex';
+  document.getElementById('totalAreaLabel').textContent = tArea.toFixed(2) + ' კვ.მ';
+  document.getElementById('printTotalLabel').textContent = fmt(pMin, pMax);
+
+  const dtr = document.getElementById('designTotalRow');
+  if (dSum > 0) {
+    dtr.style.display = 'flex';
+    document.getElementById('designTotalLabel').textContent = '+ ' + dSum.toFixed(2) + ' ₾';
+  } else dtr.style.display = 'none';
+
+  const vdr = document.getElementById('volDiscountRow');
+  if (vdMin > 0) {
+    vdr.style.display = 'flex';
+    document.getElementById('volDiscountLabel').textContent = `ფასდაკლება მოცულობაზე (${vdPct.toFixed(1)}%)`;
+    document.getElementById('volDiscountTotal').textContent = '− ' + fmt(vdMin, vdMax);
+  } else vdr.style.display = 'none';
+
+  const pdr = document.getElementById('promoDiscountRow');
+  if (pdMin > 0) {
+    pdr.style.display = 'flex';
+    document.getElementById('promoDiscountLabel').textContent = `პრომო კოდი (${currentPromoDiscount}%)`;
+    document.getElementById('promoDiscountTotal').textContent = '− ' + fmt(pdMin, pdMax);
+  } else pdr.style.display = 'none';
+
+  const rr = document.getElementById('rushRow');
+  if (rMin > 0) {
+    rr.style.display = 'flex';
+    document.getElementById('rushLabel').textContent = `სასწრაფო მომსახურება (+${rushPct * 100}%)`;
+    document.getElementById('rushTotal').textContent = '+ ' + fmt(rMin, rMax);
+  } else rr.style.display = 'none';
+
+  document.getElementById('vatTotal').textContent = fmt(vatMin, vatMax);
+  document.getElementById('totalPrice').textContent = fmt(fMin, fMax);
+}
+
+function validateClientInfo() {
+  const n = document.getElementById('clientName').value.trim();
+  const p = document.getElementById('clientPhone').value.trim();
+  if (!n || !p) { alert('გთხოვთ შეავსოთ სახელი და მობილურის ნომერი.'); return false; }
+  return true;
+}
+
+function generateText() {
+  const n = document.getElementById('clientName').value.trim() || 'არ არის მითითებული';
+  const p = document.getElementById('clientPhone').value.trim() || 'არ არის მითითებული';
+  const e = document.getElementById('clientEmail').value.trim();
+  let text = 'Kikala Factory — ინკვაირი შპალერზე\n\n';
+  text += `მომხმარებელი: ${n}\nტელეფონი: ${p}\n`;
+  if (e) text += `ელ-ფოსტა: ${e}\n`;
+  text += '\nკედლის დეტალები:\n';
+
+  let pMin = 0, pMax = 0, dSum = 0, tArea = 0;
+  cart.forEach((item, i) => {
+    text += `${i+1}. ${item.name}\n   დიზაინი: ${item.designName}\n`;
+    text += `   ზომა: ${item.w_in}×${item.h_in} სმ | ფართობი: ${(item.area*item.qty).toFixed(2)} კვ.მ | რაოდ.: ${item.qty}\n`;
+    if (item.comment) text += `   შენიშვნა: "${item.comment}"\n`;
+    text += `   ბეჭდვა: ${fmt(item.minPrintTotal, item.maxPrintTotal)}\n`;
+    if (item.designFeeTotal > 0) text += `   დიზაინი: +${item.designFeeTotal.toFixed(2)} ₾\n`;
+    text += `   ჯამი: ${fmt(item.minFinal, item.maxFinal)}\n\n`;
+    pMin += item.minPrintTotal; pMax += item.maxPrintTotal;
+    dSum += item.designFeeTotal; tArea += item.area * item.qty;
+  });
+
+  let sMin = pMin + dSum, sMax = pMax + dSum;
+  let vdPct = tArea > 10 ? (tArea >= 100 ? 20 : 5 + ((tArea-10)/90)*15) : 0;
+  const vdMin = sMin*vdPct/100, vdMax = sMax*vdPct/100;
+  const avMin = sMin-vdMin, avMax = sMax-vdMax;
+  const pdMin = avMin*currentPromoDiscount/100, pdMax = avMax*currentPromoDiscount/100;
+  const apMin = avMin-pdMin, apMax = avMax-pdMax;
+  const rp = getRushFeePercent();
+  const rMin = apMin*rp, rMax = apMax*rp;
+  const atMin = apMin+rMin, atMax = apMax+rMax;
+  const vatMin = atMin*0.18, vatMax = atMax*0.18;
+  const fMin = atMin+vatMin, fMax = atMax+vatMax;
+
+  text += `საერთო ფართობი: ${tArea.toFixed(2)} კვ.მ\n`;
+  const dl = document.getElementById('deadlineDate').value;
+  if (dl) text += `ვადა: ${dl}\n`;
+  text += `---\nბეჭდვა: ${fmt(pMin, pMax)}\n`;
+  if (dSum > 0) text += `დიზაინი: +${dSum.toFixed(2)} ₾\n`;
+  if (vdMin > 0) text += `ფასდაკლება მოცულობაზე (${vdPct.toFixed(1)}%): −${fmt(vdMin, vdMax)}\n`;
+  if (pdMin > 0) text += `პრომო (${currentPromoDiscount}%): −${fmt(pdMin, pdMax)}\n`;
+  if (rMin > 0) text += `სასწრაფო (+${rp*100}%): +${fmt(rMin, rMax)}\n`;
+  text += `დღგ (18%): ${fmt(vatMin, vatMax)}\nსავარაუდო ღირებულება: ${fmt(fMin, fMax)}\n`;
+  return text;
+}
+
+function emailCart() {
+  if (!validateClientInfo()) return;
+  window.location.href = `mailto:?subject=Kikala Factory — ინკვაირი შპალერზე&body=${encodeURIComponent(generateText())}`;
+}
+
+function copyCart() {
+  if (!validateClientInfo()) return;
+  const t = generateText();
+  navigator.clipboard.writeText(t).then(() => alert('დაკოპირდა!')).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = t; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta); alert('დაკოპირდა!');
+  });
+}
+
+function checkout() {
+  if (cart.length === 0) return;
+  if (!validateClientInfo()) return;
+  const t = generateText();
+  const n = document.getElementById('clientName').value.trim();
+  const p = document.getElementById('clientPhone').value.trim();
+  const e = document.getElementById('clientEmail').value.trim();
+  const fp = document.getElementById('totalPrice').textContent;
+  let wt = t.length > 900 ? t.substring(0, 900) + '\n\n[სრული დეტალები თან ერთვის]' : t;
+  window.parent.postMessage({ type: 'NEW_LEAD', name: n, phone: p, email: e, total: fp, details: wt }, '*');
+  window.open(`https://wa.me/995595959500?text=${encodeURIComponent(t)}`, '_blank');
+}
+</script>
+</body>
+</html>
